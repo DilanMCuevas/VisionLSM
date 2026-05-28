@@ -1,0 +1,37 @@
+# Para la sesión completa del abecedario
+python3 lsm_captura_estaticas.py --persona p01 --muestras 180 --sesion
+
+# Para una sola letra específica
+python3 lsm_captura_estaticas.py --persona p01 --muestras 180 --letra e
+
+
+
+El script "raw" (raw.py) es el encargado de convertir el banco
+de imágenes visuales en datos numéricos puros. Su única tarea es automatizar
+el procesamiento por lotes de todas las sesiones grabadas de las personas 
+para extraer el esqueleto de la mano y empaquetarlo en un archivo binario (.pickle).
+
+FLUJO DE TRABAJO EN LA ARQUITECTURA DE DATOS:
+
+1. LECTURA DE SESIONES:
+   El script escanea de forma ordenada el directorio del dataset, entrando
+   en cada una de las subcarpetas de las sesiones de los usuarios (por ejemplo:
+   dataset/frames/p01/A/, dataset/frames/p01/B/, etc.) donde se guardaron
+   las 180 imágenes .jpg por letra.
+
+2. EXTRACCIÓN DE LANDMARKS DE MEDIAPIPE:
+   Cada imagen .jpg se decodifica de BGR a RGB y se inyecta en el motor de
+   MediaPipe Hands. El modelo procesa la imagen, aísla el fondo y detecta
+   los 21 puntos anatómicos (nodos) clave de la estructura ósea de la mano.
+
+3. ALMACENAMIENTO EN CRUDO:
+   Por cada imagen válida, se extraen las posiciones espaciales continuas X e Y
+   de los 21 puntos tal y como se capturaron en el sensor óptico de la cámara.
+   Se guardan en "crudo", lo que significa que en este punto no se les aplica 
+   ninguna alteración matemática, resta o división. El resultado es un vector
+   plano de 42 dimensiones por cada imagen analizada.
+
+4. SERIALIZACIÓN (PICKLE):
+   El script junta el vector de 42 números con la etiqueta de la letra que le
+   corresponde (su target). Al terminar con todas las imágenes, comprime y
+   guarda esta gran matriz de datos en el archivo "data_lsm_crudo_puro.pickle".
